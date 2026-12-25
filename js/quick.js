@@ -1,12 +1,20 @@
 'use strict';
 // Быстрый режим: пять догадок → карточка сразу, без файлов.
 // Догадки лежат в localStorage, чтобы через пару дней сравнить их с настоящим экспортом.
-const HOW=['Открой страницу «Ваша информация и разрешения» и нажми «Экспорт информации» → «Создать экспорт» → «На устройство».',
+const EXPORT_URL='https://accountscenter.instagram.com/info_and_permissions/dyi/';
+// Прямой ссылки на экспорт внутри приложения нет: iOS отдаёт приложению с accountscenter.instagram.com
+// только /info_and_permissions/ai_at_meta. Поэтому на телефоне открываем настройки приложения (instagram://settings),
+// а страницу экспорта в браузере держим рядом как запасной путь.
+const UA=navigator.userAgent,ANDROID=/Android/i.test(UA),IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const APP_URL=inClaude?'':ANDROID?`intent://settings#Intent;scheme=instagram;package=com.instagram.android;S.browser_fallback_url=${encodeURIComponent(EXPORT_URL)};end`:IOS?'instagram://settings':'';
+const exportLinks=()=>(APP_URL?`<a class="btn" data-exp="app" href="${APP_URL}">Открыть Instagram</a>`:'')+
+  `<a class="btn${APP_URL?' line':''}" data-exp="web" href="${EXPORT_URL}" target="_blank" rel="noopener">${APP_URL?'Через браузер':'Открыть экспорт'}</a>`;
+const HOW=[...(APP_URL?['В приложении: <b>Центр аккаунтов → Ваша информация и разрешения → Экспорт информации</b>. Если открылась лента, сначала зайди в профиль и нажми ☰. Через браузер попадёшь сразу на нужную страницу, но может попросить войти.']:[]),
+  'Нажми «Создать экспорт», выбери профиль и «Экспорт на устройство».',
   'Диапазон дат: «Последний год». За всё время тоже можно, тогда увидишь, кто не подписан в ответ, но ждать дольше.',
   'Формат: <b>JSON</b>. По умолчанию стоит HTML, он не подойдёт.',
   'Качество медиа: низкое, фотки нам не нужны.',
-  'Instagram пришлёт письмо, обычно в тот же день, иногда позже. Скачай zip и закинь его сюда с этого же устройства.'];
-const EXPORT_URL='https://accountscenter.instagram.com/info_and_permissions/';
+  'Instagram пришлёт письмо, когда файл готов. Скачай zip там же, где заказывал, за 4 дня, и закинь его сюда с этого же устройства.'];
 
 const Quick=(()=>{
   const KEY='god-v-lente';
@@ -51,7 +59,7 @@ const Quick=(()=>{
     // в первые недели января люди вспоминают прошлый год
     const d=new Date();g.y=d.getMonth()?d.getFullYear():d.getFullYear()-1;
     mem=g;try{localStorage.setItem(KEY,JSON.stringify(g))}catch{}
-    result()}
+    track('kartochka');result()}
   function result(){
     const t=type(g);show('quick');
     paint([C.pink,C.plum,C.red],`<canvas id="qcard" class="card" width="1080" height="1920" role="img" aria-label="Карточка: ${t[0]}. ${t[1]}"></canvas><div class="act"><button data-act="share">Поделиться</button><button class="ghost" data-act="save">Скачать</button></div><div class="act"><button id="qcheck">Проверить, правда ли это</button></div><p role="status" class="sm" style="align-self:center"></p>`);
@@ -63,7 +71,8 @@ const Quick=(()=>{
       .forEach(([n,l],i)=>{const x=80+(i%2)*480,y=690+(i>>1)*270;T(n,x,y,170,C.red,440);T(l,x,y+74,74,C.plum,440)});
     T('Мой тип',80,1430,70,C.pink);T(t[0],80,1560,140,C.sun);T(t[1],80,1645,62,C.cream);T('А у тебя какой?',80,1770,84,C.cream);Card.sign(T)}
   function check(){
-    paint([C.sky,C.plum,C.red],`<h2>Теперь по-честному</h2><p>Instagram хранит твои настоящие цифры и отдаёт их файлом. Догадки уже записаны, сравним.</p><a class="btn" href="${EXPORT_URL}" target="_blank" rel="noopener">Открыть страницу экспорта</a><ol class="steps">${HOW.map(x=>`<li>${x}</li>`).join('')}</ol><div class="act" style="justify-content:flex-start"><button class="ghost" id="qb">К карточке</button><button id="qf">Файл уже у меня</button></div>`);
+    track('k-eksportu');
+    paint([C.sky,C.plum,C.red],`<h2>Теперь по-честному</h2><p>Instagram хранит твои настоящие цифры и отдаёт их файлом. Догадки уже записаны, сравним.</p><div class="act" style="justify-content:flex-start">${exportLinks()}</div><p class="sm" id="qnote" role="status"></p><ol class="steps">${HOW.map(x=>`<li>${x}</li>`).join('')}</ol><div class="act" style="justify-content:flex-start"><button class="ghost" id="qb">К карточке</button><button id="qf">Файл уже у меня</button></div>`);
     $('qb').onclick=result;$('qf').onclick=()=>{show('home');$('have').click()}}
 
   /* сравнение с настоящими данными */
@@ -87,6 +96,12 @@ const Quick=(()=>{
     p.slice(0,4).forEach((x,i)=>{const y=705+i*162;T(x[0],80,y-78,46,C.plum,500);T(x[1],80,y,96,C.cream,400);T(x[2],1000,y,132,C.sun,480,'right')});
     T({'Ты себя знаешь':'Я себя знаю','Ты себя недооцениваешь':'Я себя недооцениваю','Ты о себе высокого мнения':'Я о себе высокого мнения'}[headline(p)],80,1520,120,C.sun);T(s.type[1],80,1620,84,C.cream);T('А ты угадаешь свой?',80,1755,76,C.pink);Card.sign(T)}
 
-  $('how').innerHTML=`<li><a href="${EXPORT_URL}" target="_blank" rel="noopener" style="color:inherit">Страница экспорта Instagram</a></li>`+HOW.map(x=>`<li>${x}</li>`).join('');
-  $('start').onclick=()=>{g={};step=0;ask()};
+  $('go').innerHTML=exportLinks();$('how').innerHTML=HOW.map(x=>`<li>${x}</li>`).join('');
+  document.addEventListener('click',e=>{
+    const a=e.target.closest?.('[data-exp]');if(!a)return;track(a.dataset.exp==='app'?'eksport-app':'eksport-web');
+    // страница осталась на экране: приложения нет или встроенный браузер не пустил
+    if(a.dataset.exp==='app')setTimeout(()=>{const n=$('qnote');if(n&&!document.hidden)n.textContent='Не открылось? Жми «Через браузер».'},1800)});
+  if(counting())$('priv').textContent+=' Считаем только заходы и нажатия, без cookies.';
+  track();
+  $('start').onclick=()=>{track('nachal');g={};step=0;ask()};
   return{saved,compareSlide,drawCompare}})();

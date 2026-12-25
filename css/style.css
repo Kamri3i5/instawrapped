@@ -93,7 +93,9 @@ input[type=text]::placeholder{color:var(--fg);opacity:.55}input[type=text]:focus
 #quick .act button,.ghost{background:var(--fg);color:var(--bg)}
 #quick .act .ghost{background:none;color:var(--fg);border:2px solid var(--fg)}
 .steps{margin:0;padding-left:1.3em;font-size:18px;max-width:46ch}.steps li{margin-bottom:8px}
-.in a.btn{background:var(--fg);color:var(--bg);text-decoration:none;align-self:flex-start}
+.btn[href]{text-decoration:none}.in a.btn{background:var(--fg);color:var(--bg)}
+.btn.line,.in a.btn.line{background:none;color:inherit;border:2px solid currentColor}
+#qnote:empty{display:none}
 .vs{display:grid;gap:9px}
 .vs div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;border-bottom:2px solid;padding-bottom:4px}
 .vs span{font-size:16px;font-weight:600}.vs em{font-style:normal;font-size:16px;font-weight:600;text-align:right}

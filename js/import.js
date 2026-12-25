@@ -96,6 +96,6 @@ async function load(list){
       if(++n%15===0||n===es.length){msg.textContent=`Читаю файлы: ${n} из ${es.length}`;await new Promise(r=>setTimeout(r))}}
     D=finish(R);
     if(!years().length)throw Error('Файлы прочитались, но в них нет ни одной даты с активностью.');
-    msg.textContent=bad?`Не прочиталось файлов: ${bad}`:'';open_()
-  }catch(x){msg.textContent=x.message||'Не получилось прочитать файлы'}}
+    msg.textContent=bad?`Не прочиталось файлов: ${bad}`:'';track('zagruzil');open_()
+  }catch(x){track('oshibka-fayla');msg.textContent=x.message||'Не получилось прочитать файлы'}}
 

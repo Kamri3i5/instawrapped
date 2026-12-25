@@ -9,10 +9,26 @@ const C={red:'#ff4a26',plum:'#35103f',pink:'#ffb3d9',sun:'#ffd23f',sky:'#8fd0ff'
 const CONFIG={
   name:'Год в ленте',
   site:'',                       // адрес сайта для карточек, например 'moydomen.uz'; пусто = берётся адрес страницы
-  author:'Kamron'
+  author:'Kamron',
+  goat:''                        // код сайта в GoatCounter: для moykod.goatcounter.com это 'moykod'; пусто = счётчик выключен
 };
 const inClaude=!!window.claude;
 const siteUrl=()=>CONFIG.site?'https://'+CONFIG.site.replace(/^https?:\/\//,''):/^https?:$/.test(location.protocol)&&!inClaude&&location.hostname!=='localhost'?location.origin+location.pathname:'';
+
+// Счётчик: только имя события из списка ниже, никаких данных из экспорта и догадок.
+// Без их скрипта, обычной картинкой: чужой код не должен работать рядом с чужой перепиской.
+const EVENTS=['nachal','kartochka','k-eksportu','eksport-app','eksport-web','zagruzil','oshibka-fayla','demo','podelilsya','skachal','otpravil-cheloveku'];
+const counting=()=>!!CONFIG.goat&&!inClaude&&/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|\[::1\])/.test(location.hostname);
+const pings=[];
+function track(ev){
+  if(!counting()||(ev&&!EVENTS.includes(ev)))return;
+  const q=new URLSearchParams({p:ev||location.pathname,rnd:Math.random().toString(36).slice(2)});
+  if(ev)q.set('e','1');else{
+    q.set('s',`${screen.width},${screen.height},${devicePixelRatio||1}`);
+    try{const r=new URL(document.referrer);if(r.origin!==location.origin)q.set('r',r.origin)}catch{}
+    if(location.search)q.set('q',location.search)}
+  if(navigator.webdriver)q.set('b','153');
+  const i=new Image();i.referrerPolicy='no-referrer';i.src=`https://${CONFIG.goat}.goatcounter.com/count?${q}`;pings.push(i)}
 
 const Card={
   F:'"Sofia Sans Extra Condensed","Arial Narrow",sans-serif',
@@ -39,12 +55,14 @@ const Share={
       else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='god-v-lente.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}
     }catch{Share.say(b,'Не сохранилось. Зажми картинку или кликни правой кнопкой и сохрани так.')}},
   async card(b){
+    track(b.dataset.act==='share'?'podelilsya':'skachal');
     const c=b.closest('.in').querySelector('canvas'),blob=await Share.blob(c);
     if(b.dataset.act==='share'){
       const d={files:[new File([blob],'god-v-lente.png',{type:'image/png'})]};
       if(navigator.canShare?.(d))try{await navigator.share(d);return}catch(e){if(e.name==='AbortError')return}}
     Share.save(b,blob)},
   async text(t,b){
+    track('otpravil-cheloveku');
     const u=siteUrl(),d=u?{text:t,url:u}:{text:t};
     if(navigator.share)try{await navigator.share(d);return}catch(e){if(e.name==='AbortError')return}
     const full=u?t+' '+u:t;

@@ -106,4 +106,4 @@ $('demo').onclick=()=>{
   for(let i=0;i<86;i++)R.stories.push({t:T()});for(let i=0;i<9;i++)R.posts.push({t:T()});for(let i=0;i<130;i++)R.saved.push({t:T()});for(let i=0;i<74;i++)R.comments.push({t:T(),u:pk(U),text:pk(['огонь 🔥','красиво','жиза'])});
   for(let i=0;i<160;i++){R.followers.push({t:T(),u:'user_'+i});R.following.push({t:T()-(i%4?0:7e10),u:'user_'+(i+25)})}
   R.topics=['Бег','Кофе','Веб-дизайн','Автомобили','Городская фотография','Мемы'];
-  D=finish(R);D.demo=true;D.me='';open_()};
+  D=finish(R);D.demo=true;D.me='';track('demo');open_()};
