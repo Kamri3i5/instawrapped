@@ -30,9 +30,9 @@ python3 -m http.server 8000
 
 ## Счётчик
 
-Выключен, пока пуст `CONFIG.goat`. Чтобы включить: заведи сайт на [goatcounter.com](https://www.goatcounter.com/) и впиши его код (для `moykod.goatcounter.com` это `moykod`).
+Выключен, пока пуст `CONFIG.umami`. Чтобы включить: заведи сайт в [Umami Cloud](https://cloud.umami.is/signup) и впиши его Website ID.
 
-Считаются заходы и события из `EVENTS` в `js/util.js`. Данные экспорта, догадки и имена туда не попадают. Скрипт GoatCounter не подключается, только картинка-пиксель. На localhost счётчик молчит.
+Считаются заходы и события из `EVENTS` в `js/util.js`. Данные экспорта, догадки и имена туда не попадают. Скрипт Umami не подключается, cookies нет. На localhost счётчик молчит.
 
 Воронка: `nachal` → `kartochka` → `k-eksportu` → `eksport-app` / `eksport-web` → `zagruzil`.
 Для меток в ссылках: `?utm_source=kanal`.

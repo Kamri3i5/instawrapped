@@ -10,25 +10,32 @@ const CONFIG={
   name:'Год в ленте',
   site:'',                       // адрес сайта для карточек, например 'moydomen.uz'; пусто = берётся адрес страницы
   author:'Kamron',
-  goat:''                        // код сайта в GoatCounter: для moykod.goatcounter.com это 'moykod'; пусто = счётчик выключен
+  umami:'',                      // Website ID из Umami (вид: 1a2b3c4d-....); пусто = счётчик выключен
+  umamiHost:'https://gateway.umami.is'  // Umami Cloud; для своего сервера впиши его адрес
 };
 const inClaude=!!window.claude;
 const siteUrl=()=>CONFIG.site?'https://'+CONFIG.site.replace(/^https?:\/\//,''):/^https?:$/.test(location.protocol)&&!inClaude&&location.hostname!=='localhost'?location.origin+location.pathname:'';
 
 // Счётчик: только имя события из списка ниже, никаких данных из экспорта и догадок.
-// Без их скрипта, обычной картинкой: чужой код не должен работать рядом с чужой перепиской.
+// Скрипт Umami не подключаем, шлём запрос сами: чужой код не должен работать рядом с чужой перепиской.
 const EVENTS=['nachal','kartochka','k-eksportu','eksport-app','eksport-web','zagruzil','oshibka-fayla','demo','podelilsya','skachal','otpravil-cheloveku'];
-const counting=()=>!!CONFIG.goat&&!inClaude&&/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|\[::1\])/.test(location.hostname);
-const pings=[];
-function track(ev){
-  if(!counting()||(ev&&!EVENTS.includes(ev)))return;
-  const q=new URLSearchParams({p:ev||location.pathname,rnd:Math.random().toString(36).slice(2)});
-  if(ev)q.set('e','1');else{
-    q.set('s',`${screen.width},${screen.height},${devicePixelRatio||1}`);
-    try{const r=new URL(document.referrer);if(r.origin!==location.origin)q.set('r',r.origin)}catch{}
-    if(location.search)q.set('q',location.search)}
-  if(navigator.webdriver)q.set('b','153');
-  const i=new Image();i.referrerPolicy='no-referrer';i.src=`https://${CONFIG.goat}.goatcounter.com/count?${q}`;pings.push(i)}
+const counting=()=>!!CONFIG.umami&&!inClaude&&/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|\[::1\])/.test(location.hostname);
+let umamiCache='';
+async function track(ev){
+  if(!counting()||navigator.webdriver||(ev&&!EVENTS.includes(ev)))return;
+  let ref='';try{const r=new URL(document.referrer);if(r.origin!==location.origin)ref=r.origin}catch{}
+  // из адреса берём только utm-метки
+  const utm=new URLSearchParams([...new URLSearchParams(location.search)].filter(([k])=>k.startsWith('utm_'))).toString();
+  const payload={website:CONFIG.umami,hostname:location.hostname,url:location.pathname+(utm?'?'+utm:''),referrer:ref,
+    title:CONFIG.name,language:navigator.language,screen:`${screen.width}x${screen.height}`};
+  if(ev)payload.name=ev;
+  try{
+    // keepalive: событие долетит, даже если сразу открылось приложение
+    const r=await fetch(CONFIG.umamiHost+'/api/send',{method:'POST',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',
+      headers:{'Content-Type':'application/json','x-umami-website-id':CONFIG.umami,'x-umami-hostname':location.hostname,...(umamiCache&&{'x-umami-cache':umamiCache})},
+      body:JSON.stringify({type:'event',payload})});
+    umamiCache=(await r.json()).cache||umamiCache;
+  }catch{}}
 
 const Card={
   F:'"Sofia Sans Extra Condensed","Arial Narrow",sans-serif',
