@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Год в ленте</title>
+<meta name="claude:search" content="Итоги года по Instagram в духе Spotify Wrapped. За 30 секунд человек отвечает на пять вопросов о своём годе и получает карточку для сторис, а потом может закинуть экспорт Instagram и сравнить догадки с реальными цифрами. Яркие слайды-сторис: топ чатов, лайки, часы, слова, эмодзи, подписки. Instagram year in review, recap.">
+<meta name="description" content="Итоги твоего года в Instagram: угадай свои цифры за 30 секунд, а потом проверь на реальном экспорте. Файлы не покидают браузер.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800;900&family=Sofia+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<main id="home">
+ <div>
+  <h1>Твой год в ленте</h1>
+  <p class="lead">Угадай свои цифры в Instagram за 30 секунд. Потом проверь, насколько ты себе врёшь.</p>
+  <div class="cta"><button class="go" id="start">Начать</button><button class="alt go" id="have">У меня есть экспорт</button></div>
+  <div id="box" hidden>
+   <div id="drop">
+    <p>Перетащи сюда zip, папку или JSON-файлы</p>
+    <label class="btn">Выбрать файлы<input id="files" type="file" multiple accept=".zip,.json"></label>
+    <label class="btn">Выбрать папку<input id="folder" type="file" webkitdirectory multiple></label>
+   </div>
+   <p id="msg" role="status"></p>
+  </div>
+  <p>Файлы не покидают браузер: всё считается прямо на твоём устройстве.</p>
+  <details><summary>Где взять экспорт</summary><ol id="how"></ol></details>
+  <button class="alt" id="demo">Глянуть демо</button>
+ </div>
+ <div id="fan" aria-hidden="true">
+  <div class="a"><span>Час, когда ты живой</span><svg viewBox="0 0 200 180"><circle cx="100" cy="190" r="150" fill="#5cb4f5"/><circle cx="100" cy="190" r="105" fill="#ff4a26"/><circle cx="100" cy="190" r="58" fill="#ffd23f"/></svg></div>
+  <div class="b"><span>Слово года</span><svg viewBox="0 0 200 150"><path d="M0 90Q50 20 100 80T200 60V150H0Z" fill="#ff4a26"/><path d="M0 120Q60 70 110 115T200 100V150H0Z" fill="#ffb3d9"/></svg></div>
+  <div class="c"><span>Лайков за год</span><svg viewBox="0 0 200 200"><path d="M100 185C10 125 5 60 50 48c28-7 44 14 50 30 6-16 22-37 50-30 45 12 40 77-50 137Z" fill="#ff4a26"/><path d="M52 66c-16 5-22 22-15 42" fill="none" stroke="#ffb3d9" stroke-width="9" stroke-linecap="round"/></svg></div>
+ </div>
+</main>
+<section id="quick" hidden aria-label="Угадай свой год"></section>
+<section id="show" hidden aria-label="Итоги"><div id="seg"></div><div id="deck"></div>
+<div id="nav"><button id="prev">Назад</button><button id="next">Дальше</button></div></section>
+<script src="js/util.js"></script>
+<script src="js/import.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/quick.js"></script>
+<script src="js/app.js"></script>
+</body></html>

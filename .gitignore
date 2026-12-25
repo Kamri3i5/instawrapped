@@ -1,0 +1,7 @@
+.DS_Store
+Thumbs.db
+# личные экспорты сюда не коммитим
+*.zip
+instagram-*/
+your_instagram_activity/
+connections/
