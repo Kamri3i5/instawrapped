@@ -41,8 +41,9 @@ function who(o){
   if(!r)walk(o,x=>{const m=/instagram\.com\/(?:_u\/)?([\w.]+)\/?(?:\?.*)?$/.exec(x.href||'');if(m){r=m[1];return true}if(x.href===undefined&&x.string_list_data?.[0]&&HANDLE.test(x.string_list_data[0].value||'')){r=x.string_list_data[0].value;return true}});
   return r}
 const items=o=>Array.isArray(o)?o:Object.values(o||{}).find(Array.isArray)||[];
-const blank=()=>({me:'',threads:new Map(),likes:[],storyLikes:[],comments:[],saved:[],posts:[],stories:[],reels:[],followers:[],following:[],unfollowed:[],topics:[],ads:[],videos:[]});
-const ROUTES=[[/^liked_posts/,'likes'],[/^story_likes/,'storyLikes'],[/^(post|reels)_comments/,'comments'],[/^saved_posts/,'saved'],
+const blank=()=>({me:'',threads:new Map(),likes:[],storyLikes:[],comments:[],saved:[],reposts:[],posts:[],stories:[],reels:[],followers:[],following:[],unfollowed:[],topics:[],ads:[],videos:[]});
+// имя файла с репостами Instagram нигде не описывает, поэтому ловим любое со словом repost
+const ROUTES=[[/^(?!.*(delet|remov|setting)).*repost/,'reposts'],[/^liked_posts/,'likes'],[/^story_likes/,'storyLikes'],[/^(post|reels)_comments/,'comments'],[/^saved_posts/,'saved'],
  [/^stories(_\d+)?\.json/,'stories'],[/^reels(_\d+)?\.json/,'reels'],[/^followers(_\d+)?\.json/,'followers'],[/^following(_\d+)?\.json/,'following'],
  [/^recently_unfollowed/,'unfollowed'],[/^(your|recommended)_topics|^your_reels_topics/,'topics'],[/^(ads_viewed)/,'ads'],[/^videos_watched/,'videos'],
  [/^message_\d+\.json/,'msg'],[/^posts(_\d+)?\.json/,'posts'],[/^personal_information\.json/,'info']];

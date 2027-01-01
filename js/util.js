@@ -13,6 +13,8 @@ const CONFIG={
   umami:'',                      // Website ID из Umami (вид: 1a2b3c4d-....); пусто = счётчик выключен
   umamiHost:'https://gateway.umami.is'  // Umami Cloud; для своего сервера впиши его адрес
 };
+// в январе подводят итоги прошлого года, а не первых дней нового
+const recapYear=()=>{const d=new Date();return d.getFullYear()-(d.getMonth()?0:1)};
 const inClaude=!!window.claude;
 const siteUrl=()=>CONFIG.site?'https://'+CONFIG.site.replace(/^https?:\/\//,''):/^https?:$/.test(location.protocol)&&!inClaude&&location.hostname!=='localhost'?location.origin+location.pathname:'';
 

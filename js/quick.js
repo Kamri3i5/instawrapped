@@ -56,8 +56,7 @@ const Quick=(()=>{
   const keep=()=>{if(Q[step].k==='bff')g.bff=$('qin').value.trim()};
   function next(){
     keep();if(step<Q.length-1){step++;return ask()}
-    // в первые недели января люди вспоминают прошлый год
-    const d=new Date();g.y=d.getMonth()?d.getFullYear():d.getFullYear()-1;
+    g.y=recapYear();
     mem=g;try{localStorage.setItem(KEY,JSON.stringify(g))}catch{}
     track('kartochka');result()}
   function result(){

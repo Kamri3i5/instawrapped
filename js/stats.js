@@ -9,7 +9,7 @@ const dayNo=k=>Math.round(Date.UTC(k/1e4|0,(k/100|0)%100-1,k%100)/864e5);
 const tally=a=>{const m=new Map();for(const x of a)if(x)m.set(x,(m.get(x)||0)+1);return[...m].sort((a,b)=>b[1]-a[1])};
 const streak=ks=>{const a=[...new Set(ks)].map(dayNo).sort((x,y)=>x-y);let b=0,c=0,p;for(const x of a){c=x===p+1?c+1:1;p=x;b=Math.max(b,c)}return b};
 const med=a=>a.length?a.sort((x,y)=>x-y)[a.length>>1]:0;
-const own=()=>[...D.chats.flatMap(c=>c.msgs.filter(m=>m.me).map(m=>m.t)),...['likes','storyLikes','comments','saved','posts','stories','reels'].flatMap(k=>D[k].map(x=>x.t))].filter(Boolean);
+const own=()=>[...D.chats.flatMap(c=>c.msgs.filter(m=>m.me).map(m=>m.t)),...['likes','storyLikes','comments','saved','reposts','posts','stories','reels'].flatMap(k=>D[k].map(x=>x.t))].filter(Boolean);
 const years=()=>tally(own().concat(D.followers.map(x=>x.t),D.following.map(x=>x.t)).filter(Boolean).map(t=>new Date(t).getFullYear())).map(x=>x[0]).sort((a,b)=>b-a);
 const STOP=new Set(`это что как так вот все всё они она оно мне меня мной тебя тебе тобой его ему ней нее неё них ним там тут где для при про без над под или если уже еще ещё был была было были быть есть нет надо можно только тоже чтобы чем кто когда потом просто тогда даже очень какой какая какие такой такая такое этот эта эти того этого этом тому раз ладно типа вообще щас сейчас будет буду будем может могу хочу нас нам вас вам вы мы ты он из за на не ни да но же бы ли то до от по со во ко об the and you that for are this with was have not but what just your they its from him her она's bilan uchun ham lekin bor yoq yo'q emas nima qanday kerak bir shu men sen biz siz ular qilib edi ekan endi keyin nega qachon qayerda mana mani sani agar deb`.split(/\s+/));
 function calc(y){
@@ -26,6 +26,7 @@ function calc(y){
   s.emoji=tally(text.flatMap(t=>t.match(/\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu)||[])).slice(0,8);
   s.reelTo=s.chats.map(c=>[c.title,c.msgs.filter(m=>m.me&&m.reel).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5);
   s.likes=pick('likes');s.likeTop=tally(s.likes.map(x=>x.u)).slice(0,5);s.storyLikes=pick('storyLikes');s.storyTop=tally(s.storyLikes.map(x=>x.u))[0];
+  const rp=D.reposts.filter(x=>x.t?ok(x):!y);s.reposts=rp.length;s.repostTop=tally(rp.map(x=>x.u)).slice(0,5);
   for(const k of['comments','saved','posts','stories','reels','ads','videos'])s[k]=pick(k).length;
   s.newF=pick('followers').length;s.newG=pick('following').length;
   const fs=new Set(D.followers.map(x=>x.u).filter(Boolean)),gs=new Set(D.following.map(x=>x.u).filter(Boolean));
